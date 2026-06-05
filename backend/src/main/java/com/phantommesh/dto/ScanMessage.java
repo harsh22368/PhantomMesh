@@ -1,6 +1,10 @@
 package com.phantommesh.dto;
 
-public class ScanMessage {
+import java.io.Serializable;
+
+public class ScanMessage implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String repoUrl;
 

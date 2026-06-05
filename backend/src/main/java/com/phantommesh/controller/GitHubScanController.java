@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/github")
+@CrossOrigin(origins = "*")
 public class GitHubScanController {
 
     private final ScanProducer scanProducer;

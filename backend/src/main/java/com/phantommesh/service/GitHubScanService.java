@@ -194,11 +194,11 @@ public class GitHubScanService {
 
     private String calculateRisk(String endpoint, String method) {
 
-        endpoint = endpoint.toLowerCase();
-
-        if (endpoint.equals("UNKNOWN")) {
+        if (endpoint.equalsIgnoreCase("UNKNOWN")) {
             return "CRITICAL";
         }
+
+        endpoint = endpoint.toLowerCase();
 
         if (method.equals("DELETE")) {
             return "HIGH";
