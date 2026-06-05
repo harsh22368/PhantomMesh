@@ -1,0 +1,159 @@
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: phantommesh-postgres
+
+    environment:
+      POSTGRES_DB: phantommesh
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Harsh@1234
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+
+  backend:
+    build: ./backend
+    container_name: phantommesh-backend
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/phantommesh
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Harsh@1234
+
+
+  frontend:
+    build: ./frontend
+    container_name: phantommesh-frontend
+
+    depends_on:
+      - backend
+
+    ports:
+      - "5173:5173"
+
+
+  kong-database:
+    image: postgres:16
+    container_name: kong-database
+
+    environment:
+      POSTGRES_DB: kong
+      POSTGRES_USER: kong
+      POSTGRES_PASSWORD: kong
+
+    ports:
+      - "5433:5432"
+
+
+  kong-migrations:
+    image: kong:3.7
+    container_name: kong-migrations
+
+    command: kong migrations bootstrap
+
+    depends_on:
+      - kong-database
+
+    environment:
+      KONG_DATABASE: postgres
+      KONG_PG_HOST: kong-database
+      KONG_PG_USER: kong
+      KONG_PG_PASSWORD: kong
+
+
+  kong:
+    image: kong:3.7
+    container_name: phantommesh-kong
+
+    restart: always
+
+    depends_on:
+      - kong-database
+      - kong-migrations
+
+    environment:
+      KONG_DATABASE: postgres
+      KONG_PG_HOST: kong-database
+      KONG_PG_USER: kong
+      KONG_PG_PASSWORD: kong
+
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001
+
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: phantommesh-keycloak
+
+    command: start-dev
+
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin123
+
+    ports:
+      - "8180:8080"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: phantommesh-rabbitmq
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.1
+    container_name: phantommesh-elasticsearch
+
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+
+    ports:
+      - "9200:9200"
+
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.14.1
+    container_name: phantommesh-kibana
+
+    depends_on:
+      - elasticsearch
+
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+
+    ports:
+      - "5601:5601"
+
+
+volumes:
+  postgres_data:
+  elasticsearch_data:

@@ -1,0 +1,34 @@
+# Ignore temporary JGit scanned repositories folder
+**/repos/
+repos/
+
+# Ignore custom/sensitive environment files
+.env
+.env.local
+.env.*.local
+
+# Backend (Java & Maven)
+*.class
+*.log
+**/target/
+target/
+
+# Frontend (React / Vite / Node.js)
+**/node_modules/
+node_modules/
+**/dist/
+dist/
+build/
+npm-debug.log*
+yarn-debug.log*
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
